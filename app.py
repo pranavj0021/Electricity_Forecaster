@@ -42,9 +42,20 @@ if generate_btn:
             dataset_generator.generate_dataset(data_file)
             
     with st.spinner("Analyzing data and predicting future trends..."):
+        import pickle
         df = load_data(data_file)
         processed_df = feature_engineering(df)
-        model, mae, rmse, results_df, full_data = train_model(processed_df)
+        
+        model_path = "xgboost_model.pkl"
+        if os.path.exists(model_path):
+            with open(model_path, "rb") as f:
+                model = pickle.load(f)
+            full_data = processed_df
+        else:
+            model, mae, rmse, results_df, full_data = train_model(processed_df)
+            with open(model_path, "wb") as f:
+                pickle.dump(model, f)
+                
         forecast_df = forecast_future(model, full_data.copy(), steps=forecast_horizon)
         
         st.success(f"Forecast successfully generated for the next {forecast_horizon} months!")
